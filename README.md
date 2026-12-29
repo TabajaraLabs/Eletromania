@@ -1,6 +1,6 @@
-# Eletromania — versão 0.9 beta
+# Eletromania — versão 0.9.4 beta
 
-Jogo de tiro original para **Apple IIe** (64K), com uma versão para o **Microdigital TK2000**. Escrito em assembly 6502.
+Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com uma versão para o **Microdigital TK2000**. Escrito em assembly 6502.
 
 (C) 2026 Tabajara Labs — [www.tabalabs.com.br](https://www.tabalabs.com.br)
 
@@ -22,12 +22,12 @@ Jogo de tiro original para **Apple IIe** (64K), com uma versão para o **Microdi
 
 | Micro | Arquivo | Situação |
 |---|---|---|
-| Apple IIe | apple2/disco/ELETROMANIA_AppleII_v0.9beta.po | jogado em um Apple de verdade |
+| Apple II Plus e IIe | apple2/disco/ELETROMANIA_AppleII_v0.9.4beta.po | jogado no IIe de verdade; a versão do II Plus foi experimentada em um IIe, **não em um II Plus de verdade** |
 | TK2000 | tk2000/disco/ELETROMANIA_TK2000_v0.9beta.dsk (ou .po) | **testado só em simulador** |
 
-É só dar o boot pela imagem. No Apple, também dá para copiar ELETRO.SYSTEM, ELETRO, SOM, DADOS e TITULO para uma pasta do seu volume ProDOS e rodar o ELETRO.SYSTEM.
+É só dar o boot pela imagem. No Apple, também dá para copiar ELETRO.SYSTEM, ELETRO, ELETRO2P, SOM, SOM2P, DADOS e TITULO para uma pasta do seu volume ProDOS e rodar o ELETRO.SYSTEM.
 
-Precisa de um Apple IIe com 64K, sem expansão de memória. A Mockingboard é opcional: com ela há música, efeitos e fala (SSI263); sem ela, o som sai no alto-falante.
+Precisa de um Apple II Plus com 64K (placa de linguagem) ou de um Apple IIe, sem expansão de memória. O mesmo disco serve para os dois: o programa de partida testa o hardware (chaves do IIe e sincronismo vertical), sem olhar o byte de identificação, e por isso funciona com clones. O IIc roda a versão do II Plus. A Mockingboard é opcional: com ela há música, efeitos e fala (SSI263); sem ela, o som sai no alto-falante.
 
 As regras, os controles e a ficha dos chefões estão no [manual](manual/Manual_Eletromania_v1.03.pdf).
 
@@ -78,6 +78,15 @@ Os desenhos são descritos em Python (gera_*.py), que escreve as tabelas em asse
 ### A versão TK2000
 
 O TK2000 não tem modo texto, sincronismo vertical, joystick nem Mockingboard. A versão dele lê o teclado como matriz (dá para andar e atirar ao mesmo tempo), desenha os textos na alta resolução, usa só o alto-falante, tem ajuste de velocidade no menu e sai com CTRL+Q. Roda sobre o TKProDOS, o porte do ProDOS para o TK2000.
+
+## A versão do Apple II Plus
+
+O II Plus não tem sincronismo vertical, minúsculas nem aviso de tecla solta. Por isso, na versão dele:
+
+- cada toque na seta (ou A / D) anda um trecho e para; segurando a seta junto com **REPT**, o ferro segue andando; o joystick funciona como no IIe;
+- **V** no menu escolhe a velocidade, de 1 a 5 (o padrão é 4);
+- menu e ajuda aparecem só em maiúsculas.
+
 
 ## Compilar
 

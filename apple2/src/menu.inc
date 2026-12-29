@@ -2,7 +2,9 @@
 ; (usado so uma vez: pode ficar acima de $B000, que o fim de jogo sobrescreve depois)
 MT = $FA
 s_menu: bit $C010
+.if .not PLUS
         sta $C00F           ; conjunto alternativo: minusculas em video inverso
+.endif
 m_des_: jsr m_tela
         jsr borda
         bit $C054
@@ -19,8 +21,13 @@ m_esp:  jsr V_vbl
         lda #0
         sta bor_t
 :       jsr borda
-m_bt:   lda $C061
+m_bt:
+.if PLUS
+        jsr V_botao
+.else
+        lda $C061
         ora $C062
+.endif
         bpl :+              ; botao do joystick = jogar
         jmp m_jogar
 :
@@ -40,7 +47,24 @@ m_bt:   lda $C061
         lda #0
         sta lingua
         beq m_des_
-:       cmp #$C3            ; C = controle
+:
+.if PLUS
+        cmp #$D6            ; V = velocidade (1 a 5)
+        bne :+
+        ldx vel
+        inx
+        cpx #5
+        bcc m_v1
+        ldx #0
+m_v1:   stx vel
+        lda t_vel,x
+        sta V_atraso
+        jmp m_des_
+vel:    .byte 3
+t_vel:  .byte 7,5,3,2,1
+:
+.endif
+        cmp #$C3            ; C = controle
         bne :+
         lda V_so_tec
         eor #1
@@ -133,6 +157,22 @@ m_l:    txa
         lda m_th,x
         sta m_ler2+2
         jsr m_bloco
+.if PLUS
+        lda vel             ; velocidade do jogo
+        clc
+        adc #'1'
+        sta m_vd
+        sta m_vde
+        lda lingua
+        asl
+        rol
+        tax
+        lda m_vl,x
+        sta m_ler2+1
+        lda m_vh,x
+        sta m_ler2+2
+        jsr m_bloco
+.endif
         lda #'-'            ; slot da placa de som
         ldx slot
         beq :+
@@ -176,6 +216,12 @@ m_bloco:
 :       jsr m_pega
         cmp #0
         beq m_bloco
+.if PLUS
+        cmp #$60
+        bcc m_mai
+        and #$DF
+m_mai:
+.endif
         ora #$80
         sta (MT),y
         iny
@@ -259,14 +305,30 @@ mod31:  cmp #31
 bor_t:  .byte 0
 bor_c:  .byte 7
 ; telas: codigos de video inverso = o proprio ASCII para minusculas, ponto, espaco e asterisco
+.if PLUS
+url:    .byte $17,$17,$17,$2E,$14,$01,$02,$01,$0C,$01,$02,$13,$2E,$03,$0F,$0D,$2E,$02,$12,$20,$20,$2A,$20,$2A,$20,$2A,$20,$2A,$20,$2A,$20
+.else
 url:    .byte "www.tabalabs.com.br  * * * * * "
+.endif
 m_tl:   .byte <mt_pt,<mt_en
 m_th:   .byte >mt_pt,>mt_en
 m_cl:   .byte <mc_pj,<mc_pt,<mc_ej,<mc_et
 m_ch:   .byte >mc_pj,>mc_pt,>mc_ej,>mc_et
+.if PLUS
+m_vl:   .byte <mv_pt,<mv_en
+m_vh:   .byte >mv_pt,>mv_en
+mv_pt:  .byte 17,8,"(V)elocidade: "
+m_vd:   .byte "3  (1 a 5)",0,$FF
+mv_en:  .byte 17,9,"(V) Speed: "
+m_vde:  .byte "3  (1 to 5)",0,$FF
+.endif
 mt_pt:
         .byte 1,9,"E L E T R O M A N I A",0
-        .byte 2,15,"v0.9 beta",0
+.if PLUS
+        .byte 2,9,"v0.9.4 beta - II Plus",0
+.else
+        .byte 2,14,"v0.9.4 beta",0
+.endif
         .byte 3,3,"Terca-feira na bancada do Tabajara",0
         .byte 4,3,"Labs. Alguem encosta um fio solto",0
         .byte 5,5,"na gaveta de sucata... ESTALO!",0
@@ -281,11 +343,15 @@ mt_pt:
         .byte 15,7,"Conte o que achou do jogo:",0
         .byte 16,6,"alexandre.tabajara@gmail.com",0
         .byte 20,5,"ESPACO, RETURN ou botao: JOGAR",0
-        .byte 21,7,"H no jogo: ajuda   ESC: sair",0
+        .byte 21,6,"H no jogo: ajuda   ESC: sair",0
         .byte $FF
 mt_en:
         .byte 1,9,"E L E T R O M A N I A",0
-        .byte 2,15,"v0.9 beta",0
+.if PLUS
+        .byte 2,9,"v0.9.4 beta - II Plus",0
+.else
+        .byte 2,14,"v0.9.4 beta",0
+.endif
         .byte 3,5,"A Tuesday at the Tabajara Labs",0
         .byte 4,4,"workbench. A loose wire touches",0
         .byte 5,8,"the junk drawer... ZAP!",0
@@ -304,11 +370,11 @@ mt_en:
         .byte $FF
 m_sm_l: .byte <ms_ps,<ms_es
 m_sm_h: .byte >ms_ps,>ms_es
-ms_ps:  .byte 22,2,"(S)lot MB: "
+ms_ps:  .byte 22,7,"(S)lot MB: "
 m_sl:   .byte "4    (E)nglish",0,$FF
-ms_es:  .byte 22,2,"(S)lot MB: "
+ms_es:  .byte 22,6,"(S)lot MB: "
 m_sle:  .byte "4    (P)ortugues",0,$FF
-mc_pj:  .byte 18,3,"(C)ontrole: teclado e joystick",0,$FF
-mc_pt:  .byte 18,7,"(C)ontrole: somente teclado",0,$FF
-mc_ej:  .byte 18,3,"(C)ontrols: keyboard + joystick",0,$FF
+mc_pj:  .byte 18,5,"(C)ontrole: teclado e joystick",0,$FF
+mc_pt:  .byte 18,6,"(C)ontrole: somente teclado",0,$FF
+mc_ej:  .byte 18,4,"(C)ontrols: keyboard + joystick",0,$FF
 mc_et:  .byte 18,7,"(C)ontrols: keyboard only",0,$FF
