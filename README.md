@@ -94,3 +94,9 @@ A capa já vem pronta em dados/; o script que a desenha é apple2/ferramentas/ca
 - Testar o joystick em hardware.
 - Escolher a música definitiva da capa.
 - Modo para dois jogadores.
+
+## Licença
+
+Creative Commons Atribuição-NãoComercial 4.0 (CC BY-NC 4.0): pode copiar e adaptar citando o Tabajara Labs, sem uso comercial. Veja [LICENCA.md](LICENCA.md) ([English](LICENCA_en.md)).
+
+A licença vale para o que é de autoria do Tabajara Labs. O ProDOS (Apple) e o TKProDOS presentes nas imagens de disco são de terceiros e continuam com os direitos dos seus titulares.
