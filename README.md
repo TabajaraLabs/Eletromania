@@ -4,11 +4,13 @@ Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com uma versão 
 
 (C) 2026 Tabajara Labs — [www.tabalabs.com.br](https://www.tabalabs.com.br)
 
+**Veja o jogo rodando:** [vídeo no YouTube](https://www.youtube.com/watch?v=s9lG2udFANA) · [o anúncio no blog](https://tabajara-labs.blogspot.com/2026/12/eletromania-um-jogo-novo-pro-apple-ii-e.html)
+
+[![Vídeo do Eletromania no YouTube](imagens/capa.png)](https://www.youtube.com/watch?v=s9lG2udFANA)
+
 **Testou? Conte o que achou:** alexandre.tabajara@gmail.com
 
-| Capa | Menu |
-|---|---|
-| ![Capa](imagens/capa.png) | ![Menu](imagens/menu.png) |
+![Menu](imagens/menu.png)
 
 | Ondas | Chefão |
 |---|---|
