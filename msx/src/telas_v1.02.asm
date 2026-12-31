@@ -629,7 +629,7 @@ fg_linha:
         call pt_lin
         inc c
         djnz .f
-        ; riscos pretos
+        ; riscos pretos: linha, x, largura, altura
         ld a,(fg_liso)          ; na capa o ferro nao faz careta
         or a
         jr nz,.pinta
@@ -638,24 +638,25 @@ fg_linha:
         cp 255
         jr z,.pinta
         ld e,a
-        ld a,(fg_row)
-        cp e
-        jr nz,.pula
         inc hl
-        ld a,(fg_cx)
-        add a,(hl)
-        ld c,a
+        ld c,(hl)
         inc hl
         ld b,(hl)
         inc hl
+        ld d,(hl)
+        inc hl
+        ld a,(fg_row)
+        sub e
+        jr c,.t
+        cp d
+        jr nc,.t
+        ld a,(fg_cx)
+        add a,c
+        ld c,a
 .a:     ld a,c
         call pt_apaga
         inc c
         djnz .a
-        jr .t
-.pula:  inc hl
-        inc hl
-        inc hl
         jr .t
 .pinta: ld a,(fg_row)
         ld b,$F1                ; ponta branca
@@ -667,13 +668,23 @@ fg_linha:
         ld b,$A1                ; colar
         cp 51
         jr c,.cor
-        ld b,$51                ; cabo azul
+        ld b,$81                ; cabo da cor do ferro do jogo
         cp 105
         jr c,.cor
         ld b,$E1
 .cor:   ld a,b
         ld (tmp),a
-        ld a,(fg_row)
+        ld (fg_cor2),a
+        ld a,(fg_liso)
+        or a
+        jr nz,.sb
+        ld a,(fg_row)           ; nas linhas dos olhos, o miolo do cabo e branco
+        sub OLHO_1
+        cp OLHO_N
+        jr nc,.sb
+        ld a,$F1
+        ld (fg_cor2),a
+.sb:    ld a,(fg_row)
         add a,48
         ld c,a
         ld b,9                  ; colunas 9..22
@@ -686,8 +697,14 @@ fg_linha:
         inc de
         set 5,h
         call setwr
+        ld a,b                  ; colunas 15 e 16 (pontos 120 a 135): olhos
+        cp 8
+        jr z,.o
+        cp 7
+.o:     ld a,(fg_cor2)
+        jr z,.pc
         ld a,(tmp)
-        out (VDPD),a
+.pc:    out (VDPD),a
         res 5,h
         ld a,l
         add a,8

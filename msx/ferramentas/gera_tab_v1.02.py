@@ -114,14 +114,19 @@ for p in pal: out.append('        db "%s"'%p + ',0'*(8-len(p)))
 
 # ---- ferro grande (fim de jogo) ----
 db('fg_seg',[x for a in [(2,1),(2,2),(2,3),(6,3),(34,6),(5,18),(2,11),(44,14),(2,11),(6,6),(9,2)] for x in a]+[0])
-Rr=53; st=[(r,-3,6) for r in (21,22,32,33)]
-for k,x in enumerate((-4,-6,-8)): st+=[(Rr+6+k,x,2),(Rr+6+k,-x-2,2)]
-for r in range(12,17):
-    e=r in (12,16); st+=[(Rr+r,-7,2 if e else 3),(Rr+r,5 if e else 4,2 if e else 3)]
-st+=[(Rr+r,-7,2) for r in (20,21,22)]+[(Rr+26,-3,6)]
-for k,x in enumerate((5,7)): st+=[(Rr+27+k,-x,2),(Rr+27+k,x-2,2)]
-st+=[(Rr+29,-9,2),(Rr+29,7,2)]+[(Rr+r,-11,22) for r in (35,38,41)]
-db('fg_tr',[x for r,x0,n in sorted(st) for x in (r,x0&255,n)]+[255])
+# rosto do ferro: o mesmo do Apple II (comum/gera_desenhos), com os olhos ajustados para a cor
+# valer de 8 em 8 pontos: o branco fica so nas colunas 120-135 (x de -8 a 7)
+Rr=53; st=[]                              # (linha, x, largura, altura)
+def par(r,x,n,a): st.extend([(r,x,n,a),(r,-x-n,n,a)])   # e o espelho
+st+=[(21,-3,6,2),(32,-3,6,2)]             # fendas do tubo
+par(Rr+1,-6,4,4); par(Rr+3,-9,4,4); par(Rr+5,-11,4,4)   # sobrancelhas
+st+=[(Rr+10,-11,22,1),(Rr+20,-11,22,2)]   # contorno dos olhos
+par(Rr+11,-11,3,9); st+=[(Rr+11,-1,2,9)]
+par(Rr+14,-6,3,5)                         # pupilas olhando para baixo
+st+=[(Rr+26,-6,12,3)]; par(Rr+28,-9,4,4); par(Rr+31,-11,4,4)   # boca
+st+=[(Rr+38,-14,28,1),(Rr+41,-14,28,1)]   # pegada do cabo
+db('fg_tr',[x for r,x0,n,a in sorted(st) for x in (r,x0&255,n,a)]+[255])
+out.append('OLHO_1 = %d' % (Rr+11)); out.append('OLHO_N = 9')
 db('fg_c',[40,33,27,21,16,11,8,5,3,1,0,0])
 db('z_n',[0,1,3,4,10,12,7,6]); db('z_col',[2,2,2,2,27,27,27,27]); db('z_y0',[20,55,90,125,20,55,90,125])
 

@@ -239,6 +239,7 @@ nome:       ds 2
         B mq_i
         B fg_est
         B fg_liso
+        B fg_cor2
         B fg_row
         B fg_n
         B fg_hw
