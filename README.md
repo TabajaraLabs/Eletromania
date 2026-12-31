@@ -103,7 +103,7 @@ Os desenhos e a capa das três versões saem de comum/ (veja [comum/LEIA-ME.md](
 
 ## O que falta para a 1.0
 
-- Testar o TK2000 em um micro de verdade.
+- Testar o TK2000 e o MSX em micros de verdade.
 - Testar o joystick em hardware.
 - Escolher a música definitiva da capa.
 - Modo para dois jogadores.
