@@ -3,7 +3,7 @@
 # Uso, dentro da pasta tk2000: bash compila.sh
 set -e
 mkdir -p build
-python3 ferramentas/gera_tk_v1.02.py build/sprites.inc
+python3 ../comum/gera_desenhos_v1.48.py build/sprites.inc tk
 ca65 -g -I build -I src --bin-include-dir build -o build/e.o src/eletromania_tk_v1.02.s
 ld65 -C ferramentas/eletro.cfg -Ln build/lab.txt -o build/ELETRO.bin build/e.o
 mv build/ELETRO.bin.dados build/DADOS.bin

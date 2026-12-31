@@ -1,6 +1,6 @@
-# Eletromania — versão 0.9.4 beta
+# Eletromania — versão 0.9.6 beta
 
-Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com uma versão para o **Microdigital TK2000**. Escrito em assembly 6502.
+Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com versões para o **Microdigital TK2000** e para o **MSX1**. Escrito em assembly 6502 e, no MSX, Z80.
 
 (C) 2026 Tabajara Labs — [www.tabalabs.com.br](https://www.tabalabs.com.br)
 
@@ -24,8 +24,9 @@ Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com uma versão 
 
 | Micro | Arquivo | Situação |
 |---|---|---|
-| Apple II Plus e IIe | apple2/disco/ELETROMANIA_AppleII_v0.9.4beta.po | jogado no IIe de verdade; a versão do II Plus foi experimentada em um IIe, **não em um II Plus de verdade** |
+| Apple II Plus e IIe | apple2/disco/ELETROMANIA_AppleII_v0.9.6beta.po | a 0.9.4 foi jogada no IIe de verdade; a versão do II Plus foi experimentada em um IIe, **não em um II Plus de verdade** |
 | TK2000 | tk2000/disco/ELETROMANIA_TK2000_v0.9beta.dsk (ou .po) | **testado só em simulador** |
+| MSX1 | msx/eletromania_msx32_v1.02.rom (cartucho de 32K) | **testado só em emulador** (openMSX) |
 
 É só dar o boot pela imagem. No Apple, também dá para copiar ELETRO.SYSTEM, ELETRO, ELETRO2P, SOM, SOM2P, DADOS e TITULO para uma pasta do seu volume ProDOS e rodar o ELETRO.SYSTEM.
 
@@ -75,7 +76,7 @@ Um ferro de soldar atira pingos de solda em componentes eletrônicos. A bateria 
 | Som, fala e menu (arquivo SOM) | $A100 |
 | Capa (arquivo TITULO) | página 1 da alta resolução |
 
-Os desenhos são descritos em Python (gera_*.py), que escreve as tabelas em assembly. Os testes rodam o jogo num 6502 simulado (py65), e a versão Apple também foi testada numa placa MasterEMU, que emula a CFFA e recebe o disco por Wi-Fi.
+Os desenhos são descritos em Python (comum/gera_desenhos_v1.48.py), que escreve as tabelas em assembly. Os testes rodam o jogo num 6502 simulado (py65), e a versão Apple também foi testada numa placa MasterEMU, que emula a CFFA e recebe o disco por Wi-Fi.
 
 ### A versão TK2000
 
@@ -96,8 +97,9 @@ Precisa de ca65/ld65 (pacote cc65) e Python 3.
 
 - Apple: dentro de apple2/, rode bash compila.sh (usa o cadius para montar o disco).
 - TK2000: dentro de tk2000/, rode bash compila.sh (usa o AppleCommander, comando ac).
+- MSX1: dentro de msx/, rode sh compila.sh (usa o sjasmplus; não precisa do cc65).
 
-A capa já vem pronta em dados/; o script que a desenha é apple2/ferramentas/capa_v1.33.py.
+Os desenhos e a capa das três versões saem de comum/ (veja [comum/LEIA-ME.md](comum/LEIA-ME.md)). A capa já vem pronta na pasta dados/ de cada versão.
 
 ## O que falta para a 1.0
 

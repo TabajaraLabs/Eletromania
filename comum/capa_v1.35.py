@@ -1,7 +1,11 @@
-# Gera a capa (tela HGR de 8 KB) e uma previa em PNG
+# Desenho da capa, usado por todas as versoes. Gera a tela HGR de 8 KB e uma previa em PNG.
+# Uso: python3 capa_v1.35.py saida.bin previa.png [branca]
+#   branca: componentes espalhados sem cor (TK2000, e base da capa do MSX)
+# Precisa de Pillow e da fonte Poppins Bold (caminho em FT).
 from PIL import Image, ImageDraw, ImageFont
 import math, random, sys
 random.seed(7)
+BRANCA='branca' in sys.argv[3:]
 S=6; W,H=280,192
 im=Image.new('L',(W*S,H*S),0); d=ImageDraw.Draw(im)
 def P(pts): return [(x*S,y*S) for x,y in pts]
@@ -240,12 +244,23 @@ def ci(x,y,n=4):
 def led(x,y):
     gc.pieslice((x,y,x+9,y+9),180,360,fill=255); gc.rectangle((x,y+4,x+9,y+9),fill=255)
     R(x-1,y+10,x+10,y+11); perna_v(x+1,y+12,y+17); perna_v(x+7,y+12,y+17)
-# acima do letreiro
-ci(6,6,5); led(48,5); resistor(68,6); disco(108,3); resistor(2,36); eletrolitico(37,25); diodo(88,23)
-# atras da cabeca
-eletrolitico(262,35); ci(232,62,6); led(262,88); resistor(240,106); to92(262,118); disco(258,139); diodo(140,62)
-# a esquerda do ferro
-ci(56,128,4)
+# cada peca com a sua cor; so o corpo e pintado, terminais ficam brancos
+# (funcao, x, y, extra, cor, caixa do corpo relativa a x,y)
+PECAS=[(ci,6,6,(5,),None,None),(led,48,5,(),'G',(-1,0,10,11)),(resistor,68,6,(),'O',(6,0,21,6)),(disco,108,3,(),'O',(0,0,14,11)),
+ (resistor,2,36,(),'O',(6,0,21,6)),(eletrolitico,37,25,(),'B',(0,0,11,15)),(diodo,88,23,(),'O',(5,0,19,6)),
+ # atras da cabeca
+ (eletrolitico,262,35,(),'B',(0,0,11,15)),(ci,232,62,(6,),None,None),(led,262,88,(),'V',(-1,0,10,11)),(resistor,240,106,(),'O',(6,0,21,6)),
+ (to92,262,118,(),'G',(0,0,12,9)),(disco,258,139,(),'O',(0,0,14,11)),(diodo,140,62,(),'O',(5,0,19,6)),
+ # a esquerda do ferro
+ (ci,56,128,(4,),None,None)]
+tinta={}
+for fn,x,y,ex,c,cx in PECAS:
+    fn(x,y,*ex)
+    if c and not BRANCA:
+        for j in range(max(0,y+cx[1]),min(H,y+cx[3]+1)):
+            for i in range(max(0,x+cx[0]),min(W,x+cx[2]+1)): tinta[(i,j)]=c
+if not BRANCA:                             # na capa branca o LED fica so na camada de cor (verde)
+    comp=ImageChops.lighter(comp,cor); cor=Image.new('L',(W,H),0)
 
 # mascara do que fica na frente: cabeca, letreiro e ferro
 frente=Image.new('L',(W*S,H*S),0); m=ImageDraw.Draw(frente)
@@ -281,7 +296,13 @@ for y in range(H):
     for x in range(W):
         if base_im.getpixel((x,y)): tela[hgr(y)+x//7]|=1<<(x%7)
         if laranja.getpixel((x,y)): tela[hgr(y)+x//7]|=0x80
-open('build/TITULO_v1.33.bin','wb').write(bytes(tela))
-base_im.resize((W*3,H*3),Image.NEAREST).save('build/capa_1bit.png')
-prev.resize((W*4,H*4),Image.NEAREST).save('build/capa_previa.png')
+# pinta: violeta/azul nas colunas pares, verde/laranja nas impares; azul/laranja usam o bit 7
+BIT={'V':(0,0),'G':(1,0),'B':(0,128),'O':(1,128)}
+for (x,y),c in tinta.items():
+    if frente.getpixel((x,y)) or not base_im.getpixel((x,y)): continue
+    par,hi=BIT[c]; e=hgr(y)+x//7
+    if (x&1)!=par: tela[e]&=~(1<<(x%7))&255; base_im.putpixel((x,y),0)
+    tela[e]|=hi
+open(sys.argv[1],'wb').write(bytes(tela))
+prev.resize((W*4,H*4),Image.NEAREST).save(sys.argv[2])
 print(sum(1 for b in tela if b))

@@ -325,9 +325,9 @@ m_vde:  .byte "3  (1 to 5)",0,$FF
 mt_pt:
         .byte 1,9,"E L E T R O M A N I A",0
 .if PLUS
-        .byte 2,9,"v0.9.4 beta - II Plus",0
+        .byte 2,9,"v0.9.6 beta - II Plus",0
 .else
-        .byte 2,14,"v0.9.4 beta",0
+        .byte 2,14,"v0.9.6 beta",0
 .endif
         .byte 3,3,"Terca-feira na bancada do Tabajara",0
         .byte 4,3,"Labs. Alguem encosta um fio solto",0
@@ -348,9 +348,9 @@ mt_pt:
 mt_en:
         .byte 1,9,"E L E T R O M A N I A",0
 .if PLUS
-        .byte 2,9,"v0.9.4 beta - II Plus",0
+        .byte 2,9,"v0.9.6 beta - II Plus",0
 .else
-        .byte 2,14,"v0.9.4 beta",0
+        .byte 2,14,"v0.9.6 beta",0
 .endif
         .byte 3,5,"A Tuesday at the Tabajara Labs",0
         .byte 4,4,"workbench. A loose wire touches",0
