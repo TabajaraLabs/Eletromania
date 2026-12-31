@@ -4,7 +4,7 @@ O que as três versões compartilham. Mudou um desenho aqui, recompile as três.
 
 | Arquivo | O que faz | Quem usa |
 |---|---|---|
-| gera_desenhos_v1.49.py | componentes, integrados, chefões, letras e ferro | Apple II, TK2000 e MSX (lido por msx/ferramentas/gera_dados) |
+| gera_desenhos_v1.50.py | componentes, integrados, chefões, letras e ferro | Apple II, TK2000 e MSX (lido por msx/ferramentas/gera_dados) |
 | capa_v1.35.py | desenha a capa | Apple II e TK2000 (colorida, o mesmo arquivo) e MSX (opção `branca`) |
 
 A capa pronta fica em `dados/` de cada versão. Para refazer é preciso Pillow e a fonte Poppins Bold (caminho em `FT`):

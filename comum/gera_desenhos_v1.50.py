@@ -1,5 +1,5 @@
-# gera_desenhos_v1.49.py - desenhos do Eletromania, usados por todas as versoes.
-# Uso: python3 gera_desenhos_v1.49.py saida.inc
+# gera_desenhos_v1.50.py - desenhos do Eletromania, usados por todas as versoes.
+# Uso: python3 gera_desenhos_v1.50.py saida.inc
 #   O MSX nao usa as tabelas em assembly: msx/ferramentas le daqui COMP, SPR, VOA e RAIO.
 # fonte miuda 3x5 (traco de 1 pixel) para o que vai escrito dentro das pecas
 F3={'0':'111 101 101 101 111','1':'010 110 010 010 111','3':'111 001 011 001 111','4':'101 101 111 001 001',
@@ -50,7 +50,12 @@ for n, rows in SPR.items():
             for i, c in enumerate(r):
                 if c == '#': bits |= 1 << (i + s)
             assert bits < 1 << 28, n
-            v += [(bits >> (7 * k)) & 0x7F for k in range(4)]
+            b4 = [(bits >> (7 * k)) & 0x7F for k in range(4)]
+            if n=='esp':
+                # Apple II e TK2000: laranja (o HGR nao tem amarelo). A esponja so anda em x par, entao
+                # o deslocamento diz a paridade da coluna e a cor ja vai pronta no desenho
+                b4 = [(b & (0x55 if (s+k)&1 else 0x2A)) | 0x80 for k,b in enumerate(b4)]
+            v += b4
         bytes_('s_%s%d' % (n, s), v)
 ad = [0x2000 + (y & 7) * 1024 + ((y >> 3) & 7) * 128 + (y >> 6) * 40 for y in range(192)]
 bytes_('ylo', [a & 255 for a in ad]); bytes_('yhi', [a >> 8 for a in ad])

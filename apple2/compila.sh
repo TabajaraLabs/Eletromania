@@ -3,11 +3,11 @@
 # Uso, dentro da pasta apple2: bash compila.sh
 set -e
 rm -rf build; mkdir -p build/add
-python3 ../comum/gera_desenhos_v1.49.py build/sprites.inc
+python3 ../comum/gera_desenhos_v1.50.py build/sprites.inc
 # monta: $1 = pasta de saida, $2 = opcao do ca65, $3 = simbolos usados pelo modulo de som
 monta() {
   W=build/$1; mkdir -p $W; cp build/*.inc $W/
-  ca65 $2 -g -I $W -I src --bin-include-dir build -o $W/e.o src/eletromania_v1.53.s
+  ca65 $2 -g -I $W -I src --bin-include-dir build -o $W/e.o src/eletromania_v1.54.s
   ld65 -C ferramentas/eletro.cfg -Ln $W/lab.txt -o $W/ELETRO.bin $W/e.o
   mv $W/ELETRO.bin.dados $W/DADOS.bin
   W=$W S="$3" python3 - <<'P'
@@ -25,7 +25,7 @@ ca65 -o build/y.o src/system_v1.52.s
 ld65 -C ferramentas/system.cfg -o build/ELETRO.SYSTEM build/y.o
 # disco: parte da imagem publicada (que ja tem o ProDOS) e troca os arquivos do jogo
 D=build/ELETROMANIA.po
-cp disco/ELETROMANIA_AppleII_v0.9.7beta.po $D
+cp disco/ELETROMANIA_AppleII_v0.9.8beta.po $D
 cp build/ELETRO.SYSTEM "build/add/ELETRO.SYSTEM#FF2000"
 cp dados/TITULO_v1.34.bin "build/add/TITULO#062000"
 cp build/iie/ELETRO.bin  "build/add/ELETRO#064000"

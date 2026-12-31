@@ -1,5 +1,5 @@
 # gera_dados.py - desenhos do Eletromania (tirados do gerador de comum/) no formato do MSX
-# uso: python3 -I gera_dados.py ../comum/gera_desenhos_v1.49.py saida.inc
+# uso: python3 -I gera_dados.py ../comum/gera_desenhos_v1.50.py saida.inc
 import sys, io
 ger, saida = sys.argv[1], sys.argv[2]
 ns = {}

@@ -1,4 +1,4 @@
-# Eletromania — versão 0.9.7 beta
+# Eletromania — versão 0.9.8 beta
 
 Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com versões para o **Microdigital TK2000** e para o **MSX1**. Escrito em assembly 6502 e, no MSX, Z80.
 
@@ -24,8 +24,8 @@ Jogo de tiro original para **Apple II Plus e Apple IIe** (64K), com versões par
 
 | Micro | Arquivo | Situação |
 |---|---|---|
-| Apple II Plus e IIe | apple2/disco/ELETROMANIA_AppleII_v0.9.7beta.po | a 0.9.4 foi jogada e a 0.9.6 deu boot no IIe de verdade; a versão do II Plus foi experimentada em um IIe, **não em um II Plus de verdade** |
-| TK2000 | tk2000/disco/ELETROMANIA_TK2000_v0.9.7beta.dsk (ou .po) | **testado só em simulador** |
+| Apple II Plus e IIe | apple2/disco/ELETROMANIA_AppleII_v0.9.8beta.po | jogado no IIe de verdade; a versão do II Plus foi experimentada em um IIe, **não em um II Plus de verdade** |
+| TK2000 | tk2000/disco/ELETROMANIA_TK2000_v0.9.8beta.dsk (ou .po) | **testado só em simulador** |
 | MSX1 | msx/eletromania_msx32_v1.02.rom (cartucho de 32K) | **testado só em emulador** (openMSX) |
 
 É só dar o boot pela imagem. No Apple, também dá para copiar ELETRO.SYSTEM, ELETRO, ELETRO2P, SOM, SOM2P, DADOS e TITULO para uma pasta do seu volume ProDOS e rodar o ELETRO.SYSTEM.
@@ -76,7 +76,7 @@ Um ferro de soldar atira pingos de solda em componentes eletrônicos. A bateria 
 | Som, fala e menu (arquivo SOM) | $A100 |
 | Capa (arquivo TITULO) | página 1 da alta resolução |
 
-Os desenhos são descritos em Python (comum/gera_desenhos_v1.49.py), que escreve as tabelas em assembly. Os testes rodam o jogo num 6502 simulado (py65), e a versão Apple também foi testada numa placa MasterEMU, que emula a CFFA e recebe o disco por Wi-Fi.
+Os desenhos são descritos em Python (comum/gera_desenhos_v1.50.py), que escreve as tabelas em assembly. Os testes rodam o jogo num 6502 simulado (py65), e a versão Apple também foi testada numa placa MasterEMU, que emula a CFFA e recebe o disco por Wi-Fi.
 
 ### A versão TK2000
 
