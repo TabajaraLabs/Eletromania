@@ -1,6 +1,6 @@
 # Desenho da capa, usado por todas as versoes. Gera a tela HGR de 8 KB e uma previa em PNG.
 # Uso: python3 capa_v1.35.py saida.bin previa.png [branca]
-#   branca: componentes espalhados sem cor (TK2000, e base da capa do MSX)
+#   branca: componentes espalhados sem cor (base da capa do MSX)
 # Precisa de Pillow e da fonte Poppins Bold (caminho em FT).
 from PIL import Image, ImageDraw, ImageFont
 import math, random, sys

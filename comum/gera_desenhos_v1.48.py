@@ -1,6 +1,5 @@
 # gera_desenhos_v1.48.py - desenhos do Eletromania, usados por todas as versoes.
-# Uso: python3 gera_desenhos_v1.48.py saida.inc [tk]
-#   tk: sem o texto "WAVE:" e com as tabelas do ferro grande no codigo (o TK2000 ainda segue o Apple 1.41)
+# Uso: python3 gera_desenhos_v1.48.py saida.inc
 #   O MSX nao usa as tabelas em assembly: msx/ferramentas le daqui COMP, SPR, VOA e RAIO.
 # fonte miuda 3x5 (traco de 1 pixel) para o que vai escrito dentro das pecas
 F3={'0':'111 101 101 101 111','1':'010 110 010 010 111','3':'111 001 011 001 111','4':'101 101 111 001 001',
@@ -19,7 +18,6 @@ def vazado(rows,t,x0,y0):          # letras escuras num corpo claro
     for x,y in miudo(t): rows[y0+y][x0+x]='.'
     return [''.join(r) for r in rows]
 import sys
-TK = 'tk' in sys.argv[2:]
 def art(rows, h):
     rows = rows + [''] * (h - len(rows))
     return rows
@@ -84,7 +82,7 @@ bytes_('txt_cal',[b for c in 'CALOR:' for b in glifo(c)])
 bytes_('txt_sco',[b for c in 'SCORE:' for b in glifo(c)])
 bytes_('txt_pto',glifo('.'))
 F['W']="10001 10001 10001 10101 10101 11011 10001"
-if not TK: bytes_('txt_wav',[b for c in 'WAVE:' for b in glifo(c)])
+bytes_('txt_wav',[b for c in 'WAVE:' for b in glifo(c)])
 bytes_('txt_des',[b for c in 'DESAFIO' for b in glifo(c)])
 F['J']="00111 00010 00010 00010 00010 10010 01100"
 F['G']="01110 10001 10000 10111 10001 10001 01110"
@@ -248,7 +246,7 @@ out.append('voa_v:  .byte 5,8,9          ; x 100 pontos')
 # ---- ferro grande (fim de jogo): 114 linhas em pixels, centro no pixel 63 da janela ----
 SEG=[(2,1),(2,2),(2,3), (6,3), (34,6), (5,18), (2,11),(44,14),(2,11), (6,6), (9,2)]   # (linhas, meia largura)
 assert sum(n for n,h in SEG)==114
-if not TK: out.append('.segment "DADOS"')
+out.append('.segment "DADOS"')
 bytes_('fs_n',[n for n,h in SEG]+[0]); bytes_('fs_hw',[h for n,h in SEG])
 RUNS=[]                                  # tracos pretos: (linha, x relativo ao centro, comprimento)
 def risco(lin,x,n): RUNS.append((lin,63+x,n))
@@ -268,7 +266,7 @@ bytes_('fr_l',[r[0] for r in RUNS]); bytes_('fr_x',[r[1] for r in RUNS]); bytes_
 out.append('NRISCO = %d' % len(RUNS))
 C=[40,33,27,21,16,11,8,5,3,1,0,0]        # quanto a ponta entorta, de 4 em 4 linhas
 bytes_('fr_curva',[c*e//3 for e in range(4) for c in C])
-if not TK: out.append('.code')
+out.append('.code')
 open(sys.argv[1], 'w').write('\n'.join(out) + '\n')
 
 # ---- bosses: corpos brancos com letras escuras; linhas iguais sao guardadas uma vez so ----
