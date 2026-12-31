@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 SJ=${SJASMPLUS:-sjasmplus}
 PY=${PYTHON:-python3}
 mkdir -p build
-$PY -I ferramentas/gera_dados_v1.02.py ../comum/gera_desenhos_v1.48.py build/dados.inc
+$PY -I ferramentas/gera_dados_v1.02.py ../comum/gera_desenhos_v1.49.py build/dados.inc
 # a capa ja vem pronta em dados/; para refazer (precisa de Pillow e da fonte Poppins):
 #   $PY -I ferramentas/gera_capa_v1.02.py ../comum/capa_v1.35.py dados/capa_v1.02.json build/capa_previa.png
 $PY -I ferramentas/gera_tab_v1.02.py dados/capa_v1.02.json build/tab.inc

@@ -241,7 +241,7 @@ mt_pt:
         .byte 13,4,"Boa sorte. E nao queime o dedo!",0
         .byte 15,7,"Conte o que achou do jogo:",0
         .byte 16,6,"alexandre.tabajara@gmail.com",0
-        .byte 2,11,"TK2000 v0.9.6 beta",0
+        .byte 2,11,"TK2000 v0.9.7 beta",0
         .byte 17,7,"1 - Idioma: PORTUGUES",0
         .byte 20,8,"ESPACO ou RETURN: JOGAR",0
         .byte 21,4,"H no jogo: ajuda  CTRL+Q: sair",0
@@ -261,7 +261,7 @@ mt_en:
         .byte 13,3,"Good luck. Don't burn your finger!",0
         .byte 15,6,"Tell me what you think of it:",0
         .byte 16,6,"alexandre.tabajara@gmail.com",0
-        .byte 2,11,"TK2000 v0.9.6 beta",0
+        .byte 2,11,"TK2000 v0.9.7 beta",0
         .byte 17,7,"1 - Language: ENGLISH",0
         .byte 20,9,"SPACE or RETURN: PLAY",0
         .byte 21,5,"H in game: help  CTRL+Q: quit",0

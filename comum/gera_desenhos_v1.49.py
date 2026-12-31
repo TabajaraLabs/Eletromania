@@ -1,5 +1,5 @@
-# gera_desenhos_v1.48.py - desenhos do Eletromania, usados por todas as versoes.
-# Uso: python3 gera_desenhos_v1.48.py saida.inc
+# gera_desenhos_v1.49.py - desenhos do Eletromania, usados por todas as versoes.
+# Uso: python3 gera_desenhos_v1.49.py saida.inc
 #   O MSX nao usa as tabelas em assembly: msx/ferramentas le daqui COMP, SPR, VOA e RAIO.
 # fonte miuda 3x5 (traco de 1 pixel) para o que vai escrito dentro das pecas
 F3={'0':'111 101 101 101 111','1':'010 110 010 010 111','3':'111 001 011 001 111','4':'101 101 111 001 001',
@@ -250,19 +250,25 @@ out.append('.segment "DADOS"')
 bytes_('fs_n',[n for n,h in SEG]+[0]); bytes_('fs_hw',[h for n,h in SEG])
 RUNS=[]                                  # tracos pretos: (linha, x relativo ao centro, comprimento)
 def risco(lin,x,n): RUNS.append((lin,63+x,n))
-for l in (21,22,32,33): risco(l,-3,6)    # fendas do tubo
-R=53                                     # primeira linha do cabo
-for k,x in enumerate((-4,-6,-8)):        # sobrancelhas tristes
-    risco(R+6+k,x,2); risco(R+6+k,-x-2,2)
-for l in range(12,17):                   # olhos
-    risco(R+l,-7,3 if l not in (12,16) else 2); risco(R+l,4 if l not in (12,16) else 5,3 if l not in (12,16) else 2)
-for l in (20,21,22): risco(R+l,-7,2)     # lagrima
-risco(R+26,-3,6)                         # boca para baixo
-for k,x in enumerate((5,7)):
-    risco(R+27+k,-x,2); risco(R+27+k,x-2,2)
-risco(R+29,-9,2); risco(R+29,7,2)
-for l in (35,38,41): risco(R+l,-11,22)   # pegada do cabo
+# rosto reforcado: tracos com altura e olhos brancos
+ALT=[]
+def caixa(lin,x,larg,alt): risco(lin,x,larg); ALT.append(alt)
+def par(lin,x,larg,alt): caixa(lin,x,larg,alt); caixa(lin,-x-larg,larg,alt)   # e o espelho
+R=53                                 # primeira linha do cabo (28 pontos: -14..13)
+caixa(21,-3,6,2); caixa(32,-3,6,2)   # fendas do tubo
+par(R+1,-6,4,4); par(R+3,-9,4,4); par(R+5,-11,4,4)   # sobrancelhas grossas e tristes
+caixa(R+10,-12,24,1)                 # contorno dos olhos (o branco vem de fr_olho)
+par(R+11,-12,2,9); par(R+11,-2,2,9)
+par(R+14,-8,4,5)                     # pupilas olhando para baixo
+caixa(R+20,-12,24,2)
+caixa(R+26,-6,12,3); par(R+28,-9,4,4); par(R+31,-11,4,4)   # boca bem caida
+caixa(R+38,-14,28,1); caixa(R+41,-14,28,1)   # pegada do cabo
 bytes_('fr_l',[r[0] for r in RUNS]); bytes_('fr_x',[r[1] for r in RUNS]); bytes_('fr_n',[r[2] for r in RUNS])
+bytes_('fr_a',ALT)
+# nas linhas dos olhos, estes pontos ficam brancos (4 bytes do cabo, pontos -14..13)
+branco=set(range(-10,-2))|set(range(2,10))
+bytes_('fr_olho',[sum(1<<b for b in range(7) if n*7+b-14 in branco) for n in range(4)])
+out.append('OLHO_1 = %d' % (R+11)); out.append('OLHO_N = 9')
 out.append('NRISCO = %d' % len(RUNS))
 C=[40,33,27,21,16,11,8,5,3,1,0,0]        # quanto a ponta entorta, de 4 em 4 linhas
 bytes_('fr_curva',[c*e//3 for e in range(4) for c in C])

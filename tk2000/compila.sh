@@ -3,8 +3,8 @@
 # Uso, dentro da pasta tk2000: bash compila.sh
 set -e
 mkdir -p build
-python3 ../comum/gera_desenhos_v1.48.py build/sprites.inc
-ca65 -g -I build -I src --bin-include-dir build -o build/e.o src/eletromania_tk_v1.03.s
+python3 ../comum/gera_desenhos_v1.49.py build/sprites.inc
+ca65 -g -I build -I src --bin-include-dir build -o build/e.o src/eletromania_tk_v1.04.s
 ld65 -C ferramentas/eletro.cfg -Ln build/lab.txt -o build/ELETRO.bin build/e.o
 mv build/ELETRO.bin.dados build/DADOS.bin
 python3 - <<'P'
@@ -17,7 +17,7 @@ ca65 -o build/y.o src/system_tk_v1.03.s
 ld65 -C ferramentas/system.cfg -o build/ELETRO.SYSTEM build/y.o
 # disco: parte da imagem publicada (que ja tem o TKProDOS) e troca os arquivos do jogo
 P=build/ELETROMANIA_TK2000.po
-cp disco/ELETROMANIA_TK2000_v0.9.6beta.po $P
+cp disco/ELETROMANIA_TK2000_v0.9.7beta.po $P
 for f in ELETRO.SYSTEM TITULO ELETRO DADOS SOM; do ac -d $P $f; done
 ac -p $P ELETRO.SYSTEM SYS 0x2000 < build/ELETRO.SYSTEM
 ac -p $P TITULO BIN 0x2000 < dados/TITULO_v1.34.bin
