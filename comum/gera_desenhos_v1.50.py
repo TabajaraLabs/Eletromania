@@ -1,4 +1,6 @@
-# gera_v1.13.py - tabelas e sprites do Eletromania. Uso: python3 gera_v1.13.py saida.inc
+# gera_desenhos_v1.50.py - desenhos do Eletromania, usados por todas as versoes.
+# Uso: python3 gera_desenhos_v1.50.py saida.inc
+#   O MSX nao usa as tabelas em assembly: msx/ferramentas le daqui COMP, SPR, VOA e RAIO.
 # fonte miuda 3x5 (traco de 1 pixel) para o que vai escrito dentro das pecas
 F3={'0':'111 101 101 101 111','1':'010 110 010 010 111','3':'111 001 011 001 111','4':'101 101 111 001 001',
     '7':'111 001 010 010 010','8':'111 101 111 101 111','L':'100 100 100 100 111','S':'011 100 010 001 110',
@@ -48,7 +50,12 @@ for n, rows in SPR.items():
             for i, c in enumerate(r):
                 if c == '#': bits |= 1 << (i + s)
             assert bits < 1 << 28, n
-            v += [(bits >> (7 * k)) & 0x7F for k in range(4)]
+            b4 = [(bits >> (7 * k)) & 0x7F for k in range(4)]
+            if n=='esp':
+                # Apple II e TK2000: laranja (o HGR nao tem amarelo). A esponja so anda em x par, entao
+                # o deslocamento diz a paridade da coluna e a cor ja vai pronta no desenho
+                b4 = [(b & (0x55 if (s+k)&1 else 0x2A)) | 0x80 for k,b in enumerate(b4)]
+            v += b4
         bytes_('s_%s%d' % (n, s), v)
 ad = [0x2000 + (y & 7) * 1024 + ((y >> 3) & 7) * 128 + (y >> 6) * 40 for y in range(192)]
 bytes_('ylo', [a & 255 for a in ad]); bytes_('yhi', [a >> 8 for a in ad])
@@ -79,6 +86,8 @@ F['.']="00000 00000 00000 00000 00000 01100 01100"
 bytes_('txt_cal',[b for c in 'CALOR:' for b in glifo(c)])
 bytes_('txt_sco',[b for c in 'SCORE:' for b in glifo(c)])
 bytes_('txt_pto',glifo('.'))
+F['W']="10001 10001 10001 10101 10101 11011 10001"
+bytes_('txt_wav',[b for c in 'WAVE:' for b in glifo(c)])
 bytes_('txt_des',[b for c in 'DESAFIO' for b in glifo(c)])
 F['J']="00111 00010 00010 00010 00010 10010 01100"
 F['G']="01110 10001 10000 10111 10001 10001 01110"
@@ -242,25 +251,33 @@ out.append('voa_v:  .byte 5,8,9          ; x 100 pontos')
 # ---- ferro grande (fim de jogo): 114 linhas em pixels, centro no pixel 63 da janela ----
 SEG=[(2,1),(2,2),(2,3), (6,3), (34,6), (5,18), (2,11),(44,14),(2,11), (6,6), (9,2)]   # (linhas, meia largura)
 assert sum(n for n,h in SEG)==114
+out.append('.segment "DADOS"')
 bytes_('fs_n',[n for n,h in SEG]+[0]); bytes_('fs_hw',[h for n,h in SEG])
 RUNS=[]                                  # tracos pretos: (linha, x relativo ao centro, comprimento)
 def risco(lin,x,n): RUNS.append((lin,63+x,n))
-for l in (21,22,32,33): risco(l,-3,6)    # fendas do tubo
-R=53                                     # primeira linha do cabo
-for k,x in enumerate((-4,-6,-8)):        # sobrancelhas tristes
-    risco(R+6+k,x,2); risco(R+6+k,-x-2,2)
-for l in range(12,17):                   # olhos
-    risco(R+l,-7,3 if l not in (12,16) else 2); risco(R+l,4 if l not in (12,16) else 5,3 if l not in (12,16) else 2)
-for l in (20,21,22): risco(R+l,-7,2)     # lagrima
-risco(R+26,-3,6)                         # boca para baixo
-for k,x in enumerate((5,7)):
-    risco(R+27+k,-x,2); risco(R+27+k,x-2,2)
-risco(R+29,-9,2); risco(R+29,7,2)
-for l in (35,38,41): risco(R+l,-11,22)   # pegada do cabo
+# rosto reforcado: tracos com altura e olhos brancos
+ALT=[]
+def caixa(lin,x,larg,alt): risco(lin,x,larg); ALT.append(alt)
+def par(lin,x,larg,alt): caixa(lin,x,larg,alt); caixa(lin,-x-larg,larg,alt)   # e o espelho
+R=53                                 # primeira linha do cabo (28 pontos: -14..13)
+caixa(21,-3,6,2); caixa(32,-3,6,2)   # fendas do tubo
+par(R+1,-6,4,4); par(R+3,-9,4,4); par(R+5,-11,4,4)   # sobrancelhas grossas e tristes
+caixa(R+10,-12,24,1)                 # contorno dos olhos (o branco vem de fr_olho)
+par(R+11,-12,2,9); par(R+11,-2,2,9)
+par(R+14,-8,4,5)                     # pupilas olhando para baixo
+caixa(R+20,-12,24,2)
+caixa(R+26,-6,12,3); par(R+28,-9,4,4); par(R+31,-11,4,4)   # boca bem caida
+caixa(R+38,-14,28,1); caixa(R+41,-14,28,1)   # pegada do cabo
 bytes_('fr_l',[r[0] for r in RUNS]); bytes_('fr_x',[r[1] for r in RUNS]); bytes_('fr_n',[r[2] for r in RUNS])
+bytes_('fr_a',ALT)
+# nas linhas dos olhos, estes pontos ficam brancos (4 bytes do cabo, pontos -14..13)
+branco=set(range(-10,-2))|set(range(2,10))
+bytes_('fr_olho',[sum(1<<b for b in range(7) if n*7+b-14 in branco) for n in range(4)])
+out.append('OLHO_1 = %d' % (R+11)); out.append('OLHO_N = 9')
 out.append('NRISCO = %d' % len(RUNS))
 C=[40,33,27,21,16,11,8,5,3,1,0,0]        # quanto a ponta entorta, de 4 em 4 linhas
 bytes_('fr_curva',[c*e//3 for e in range(4) for c in C])
+out.append('.code')
 open(sys.argv[1], 'w').write('\n'.join(out) + '\n')
 
 # ---- bosses: corpos brancos com letras escuras; linhas iguais sao guardadas uma vez so ----
