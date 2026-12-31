@@ -67,7 +67,7 @@ v=[]
 for r in range(5):
     bits=''.join(F3[c][r*3:r*3+3]+'0' for c in 'CD4017'); v+=[int(bits[i:i+8],2) for i in (0,8,16)]
 db('mini4017',v)
-db('q_comp',[0,1,3,10,13]); db('qh',[10,19,19,19,19]); db('qhit',[138,128,128,128]); db('raia_x',[2,37,72,107,142,177,212,247])
+db('q_comp',[0,1,3,10,13]); db('qh',[10,19,19,19,19]); db('qhit',[138,128,128,128]); db('qfim',[8,14,12,14,12])
 db('quem',[0,0,0,0,0,1,1,1]); db('voa_v',[5,8,9]); db('voa_w',[22,30,30])
 db('ofs0',[0,3,1,3]); db('ofs1',[1,2,0,2])
 
@@ -136,12 +136,12 @@ def bloco(l):
     for y,t in l:
         assert len(t)<=30 or (y not in (0,23) and len(t)<=30),(t,len(t)); v+=[y]+list(t.encode())+[0]
     return v+[254]
-menu_pt=bloco([(2,"E L E T R O M A N I A"),(3,"versao 1.02 - MSX"),(5,"Terca-feira na bancada do"),(6,"Tabajara Labs. Alguem encosta"),
+menu_pt=bloco([(2,"E L E T R O M A N I A"),(3,"versao 1.04 - MSX"),(5,"Terca-feira na bancada do"),(6,"Tabajara Labs. Alguem encosta"),
 (7,"um fio solto na gaveta de"),(8,"sucata... ESTALO! Um resistor"),(9,"de 4k7 abre os olhos. Logo a"),(10,"gaveta inteira esta de pe,"),
 (11,"querendo vinganca! E atras"),(12,"dela vem os chefoes: os"),(13,"processadores, ofendidos por"),(14,"terem sido trocados. So"),
 (15,"sobrou uma ferramenta: VOCE,"),(16,"o ferro de soldar. Boa sorte."),(18,"Conte o que achou do jogo:"),
 (19,"alexandre.tabajara@gmail.com")])
-menu_en=bloco([(2,"E L E T R O M A N I A"),(3,"version 1.02 - MSX"),(5,"A Tuesday at the Tabajara"),(6,"Labs workbench. A loose wire"),
+menu_en=bloco([(2,"E L E T R O M A N I A"),(3,"version 1.04 - MSX"),(5,"A Tuesday at the Tabajara"),(6,"Labs workbench. A loose wire"),
 (7,"touches the junk drawer..."),(8,"ZAP! A 4k7 resistor opens its"),(9,"eyes. Soon the whole drawer"),(10,"is up, looking for revenge!"),
 (11,"Behind them come the bosses:"),(12,"the processors, upset about"),(13,"being replaced. Only one tool"),
 (14,"is left: YOU, the soldering"),(15,"iron. Good luck."),(16,"Don't burn your finger!"),(18,"Tell me what you think of it:"),

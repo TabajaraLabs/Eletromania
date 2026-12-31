@@ -1438,18 +1438,18 @@ bonus:  ld a,8
         jp espera_q
 
         DISPLAY "antes chefe ",/D,$-$4000
-        include "chefe_v1.02.asm"
+        include "chefe_v1.04.asm"
         DISPLAY "antes telas ",/D,$-$4000
-        include "telas_v1.02.asm"
+        include "telas_v1.04.asm"
         DISPLAY "antes base ",/D,$-$4000
-        include "base_v1.02.asm"
+        include "base_v1.04.asm"
         DISPLAY "antes tabelas ",/D,$-$4000
-        include "tabelas_v1.02.asm"
+        include "tabelas_v1.04.asm"
 ROM_FIM:
         DISPLAY "ROM usada: ",/D,ROM_FIM-$4000," bytes"
-        include "ram_v1.02.asm"
+        include "ram_v1.04.asm"
     IFDEF CAPA32
-        SAVEBIN "../eletromania_msx32_v1.02.rom",$4000,$8000
+        SAVEBIN "../eletromania_msx32_v1.04.rom",$4000,$8000
     ELSE
         ASSERT ROM_FIM <= $8000
         SAVEBIN "../build/eletro16.rom",$4000,$4000

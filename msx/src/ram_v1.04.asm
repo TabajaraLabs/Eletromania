@@ -167,6 +167,15 @@ nome:       ds 2
         B espera
         B batidas
         B raias
+        B q_ciclo                ; 4,3,2,1: a 2 e a peca que cai em cima do ferro
+        B q_alvo                 ; x dessa peca
+        W q_de                   ; faixa proibida: deste ciclo e do anterior
+        W q_ate
+        B q_d
+        B q_novo
+        B q_ant
+        B q_passo
+        B qc
         W resta
         B z_i
         B ra_i

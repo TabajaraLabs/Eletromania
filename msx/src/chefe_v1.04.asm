@@ -754,6 +754,11 @@ proxima:
         djnz .q
         ld hl,1100
         ld (resta),hl
+        ld a,1                  ; a primeira peca abre um ciclo
+        ld (q_ciclo),a
+        ld (q_ant),a
+        xor a
+        ld (q_ate),a
         call q_gera
         ld a,$B1
         ld (tcor),a
@@ -774,11 +779,45 @@ q_gera: xor a
         call q_buf
         ld a,(tmp)
         call gera_comp
+        xor a                   ; as duas variacoes de cor, ja prontas
+        call .cor
+        ld a,1
+        call .cor
         ld hl,z_i
         inc (hl)
         ld a,(hl)
         cp 5
         jr c,.l
+        ret
+.cor:   push af
+        ld e,a
+        ld a,(tmp)
+        call cores_comp
+        pop af
+        ld hl,z_i
+        ld b,(hl)
+        call q_cores
+        ex de,hl
+        ld hl,ctab
+        ld bc,19
+        ldir
+        ret
+; B = peca, A = variacao -> HL = 19 cores (na sobra do buffer do resistor, dentro de uma pagina)
+QCOR    equ WBUF+320
+        ASSERT (QCOR>>8)==((QCOR+189)>>8)
+q_cores:
+        sla b
+        add a,b
+        ld b,a
+        add a,a
+        add a,a
+        add a,a
+        add a,b
+        add a,a
+        add a,b                 ; x 19
+        ld hl,QCOR
+        add a,l
+        ld l,a
         ret
 ; A = peca -> DE = buffer (608 bytes cada)
 q_buf:  ld hl,WBUF
@@ -840,59 +879,90 @@ chuva:  ld hl,(resta)
         jp .ch0
 .nasce: ld a,b
         ld (idx),a
-        call sorteia
-        and 7
-        ld (tmp),a
-        call sorteia
-        and 3
+; Regra (a mesma do Apple II 1.54): as pecas nascem em ciclos de 4. A terceira cai na coluna em que
+; o ferro estava no comeco do ciclo; as outras ficam a 40 pontos ou mais dela, e assim sobra uma
+; passagem de cada lado (junto da borda, as duas do lado de dentro). Parado, passam 3 e a 4a pega.
+        ld hl,q_ciclo
+        dec (hl)
         jr nz,.na1
-        ld a,(ferro_x)          ; uma em cada quatro mira no ferro
-        add a,14
-        rra
-        ld b,0
-.d:     cp 18
-        jr c,.d1
-        sub 18
-        inc b
-        ld c,a
-        ld a,b
-        cp 7
-        ld a,c
-        jr c,.d
-.d1:    ld a,b
-        ld (tmp),a
-.na1:   ld a,8
-        ld (raias),a
-.na2:   ld a,(tmp)
+        ld (hl),4
+        ld a,(q_de)             ; a faixa do ciclo anterior ainda vale para a 1a peca
+        ld (q_de+1),a
+        ld a,(q_ate)
+        ld (q_ate+1),a
+        ld a,(ferro_x)          ; centro da peca = centro do ferro
+        sub 3
+        jr nc,.a1
+        xor a
+.a1:    ld (q_alvo),a
         ld e,a
-        ld d,0
-        ld hl,raia_x
-        add hl,de
-        ld c,(hl)               ; x da raia
-        ld b,NQ
+        ld b,40
+        cp 212                  ; perto da borda direita: as duas passagens a esquerda
+        jr c,.a2
+        ld b,68
+.a2:    sub b
+        jr nc,.a3
+        xor a
+.a3:    ld (q_de),a
+        ld a,e
+        ld b,40
+        cp 25                   ; perto da borda esquerda: as duas a direita
+        jr nc,.a4
+        ld b,68
+.a4:    add a,b
+        jr nc,.a5
+        ld a,255
+.a5:    ld (q_ate),a
+.na1:   ld a,(q_alvo)
+        ld c,a
+        ld a,(q_ciclo)
+        cp 2
+        jr z,.na6
+        ld a,20                 ; as outras: lugar sorteado, ate achar um que sirva
+        ld (raias),a
+        call sorteia
+.na2:   ld c,a
+        cp 237                  ; inteira na tela
+        jr nc,.na5
+        ld hl,(q_de)            ; L = de, H = de do ciclo anterior
+        ld de,(q_ate)
+        cp l
+        jr c,.b1
+        cp e
+        jr c,.na5
+.b1:    ld a,(q_ciclo)
+        cp 4
+        jr nz,.b2
+        ld a,c
+        cp h
+        jr c,.b2
+        cp d
+        jr c,.na5
+.b2:    ld b,NQ                 ; outra peca logo abaixo?
         ld de,0
 .na3:   ld hl,q_on
         add hl,de
         ld a,(hl)
         or a
         jr z,.na4
-        ld hl,q_x
-        add hl,de
-        ld a,(hl)
-        cp c
-        jr nz,.na4
         ld hl,q_y
         add hl,de
         ld a,(hl)
-        cp 44
+        cp 28
+        jr nc,.na4
+        ld hl,q_x
+        add hl,de
+        ld a,(hl)
+        sub c
+        jr nc,.b3
+        neg
+.b3:    cp 28                   ; encosta
         jr c,.na5
 .na4:   inc e
         djnz .na3
         jr .na6
-.na5:   ld a,(tmp)
-        add a,3
-        and 7
-        ld (tmp),a
+.na5:   ld a,c
+        add a,37
         ld hl,raias
         dec (hl)
         jr nz,.na2
@@ -910,25 +980,38 @@ chuva:  ld hl,(resta)
         ld (hl),1
         call a_keyx
         ld (hl),255
-.ch0:   ld a,(quadro)
+.ch0:   ld a,(nf)               ; cada peca anda volta sim, volta nao: desce pelo tempo das duas
+        ld hl,q_ant
+        ld b,(hl)
+        ld (hl),a
+        add a,b
+        add a,a
+        ld (q_passo),a
+        ld a,(quadro)
         and 1
 .ch1:   ld (idx),a
         call g_q_on
         or a
         jp z,.ch8
+        xor a
+        ld (q_d),a
         call g_q_y
+        cp 1
+        sbc a,a
+        ld (q_novo),a           ; primeira vez na tela
+        ld a,(hl)
         cp 141
         jp nc,.ch5
         ld b,a
-        ld a,(nf)
-        add a,a
-        add a,a
+        ld a,(q_passo)
         add a,b
         cp 142
         jr c,.q4
         ld a,141                ; nao pula a altura do ferro
-.q4:    ld (hl),a
-        ld c,a                  ; na altura do ferro?
+.q4:    ld c,a                  ; na altura do ferro?
+        sub (hl)
+        ld (q_d),a              ; quanto desceu
+        ld (hl),c
         call a_q_t
         ld e,(hl)
         ld d,0
@@ -999,90 +1082,228 @@ chuva:  ld hl,(resta)
         call nova_onda
         jp laco
 
-q_geo:  call a_q_t
-        ld e,(hl)
-        ld d,0
-        ld hl,qh
-        add hl,de
-        ld a,(hl)
-        ld (bh),a
-        call g_q_y
-        cp 143
-        jr c,.n
-        ld a,142
-.n:     ld (by),a
-        ld a,4
-        ld (bw),a
-        ret
-q_pinta:
-        call a_q_t
-        ld e,(hl)
-        ld a,e
-        cp 2                    ; LED caindo tambem pisca
-        jr nz,.n
-        ld a,(quadro)
-        and $20
-        jr z,.n
-        ld e,4
-.n:     ld a,e
-        ld (tmp),a
-        ld d,0
-        ld hl,q_comp
-        add hl,de
-        ld a,(hl)
-        ld b,a
-        ld a,(idx)
-        and 2
-        rrca
-        ld e,a
+; Desenho das pecas que caem. E a parte mais pesada do desafio: so mexe nas colunas que a peca
+; ocupa, apaga so o que ela desceu e regrava so as cores que mudaram de linha.
+; escreve B linhas em (qc) colunas: DE = VRAM (com $40), HL = fonte
+; fixa=1: a mesma fonte em todas as colunas (cores e zeros, dentro de uma pagina)
+; fixa=0: a fonte anda (bh) bytes por coluna
+    MACRO CORRE fixa
+.seg:   ld a,e
+        and 7
+        neg
+        add a,8
+        cp b
+        jr c,.p
         ld a,b
-        call cores_comp
-        ld a,(tmp)
-        call q_buf
+.p:     ld ixh,a                ; linhas ate o fim do caractere
+        ld a,b
+        sub ixh
+        push af
         push de
-        ld a,(tmp)
+        push hl
+    IF fixa
+        ld a,l
+    ELSE
+        ld a,(bh)
+        sub ixh
+    ENDIF
+        ld iyl,a
+        ld a,(qc)
+        ld ixl,a
+        ld c,VDPD
+.col:   ld a,e
+        di
+        out (VDPC),a
+        ld a,d
+        ei
+        out (VDPC),a
+        ld b,ixh
+.o:     outi
+        jp nz,.o
+    IF fixa
+        ld a,iyl
+        ld l,a
+    ELSE
+        ld a,l
+        add a,iyl
+        ld l,a
+        jr nc,.k
+        inc h
+.k:
+    ENDIF
+        ld a,e
+        add a,8
+        ld e,a
+        dec ixl
+        jp nz,.col
+        pop hl
+        ld b,0
+        ld c,ixh
+        add hl,bc
+        pop de
+        ld a,e
+        and $F8
+        ld e,a
+        inc d
+        pop af
+        ld b,a
+        jr nz,.seg
+        ret
+    ENDM
+q_run:  CORRE 0
+q_runf: CORRE 1
+        ALIGN 32
+q_zero: ds 32,0
+
+; acha coluna (bcol), numero de colunas (qc) e altura (bh)
+q_geo:  call a_q_t
+        ld a,(hl)
         ld hl,qh
         call tab
-        add a,a
-        add a,a
-        ld l,a
-        ld h,0
-        ld (shsize),hl
-        pop de
-        call g_q_x
-        ex de,hl
-        call setx
-        call q_geo
-        ld hl,ctab
-        ld (bct),hl
-        ld a,3
-        ld (bmode),a
-        ; apaga a sobra de cima (cai 4 linhas por vez)
-        ld a,(by)
-        cp 8
-        jp c,blit
-        call blit
-        ld a,(by)
-        sub 7
-        ld (by),a
-        ld a,7
         ld (bh),a
-        xor a
-        ld (bmode),a
-        jp blit
-q_apaga:
-        ld hl,WBUF
-        ld (bsrc),hl
         call g_q_x
+        ld c,a
         rrca
         rrca
         rrca
         and $1F
         ld (bcol),a
+        ld b,a
+        ld a,c
+        and 7
+        ld c,a
+        call a_q_t
+        ld a,(hl)
+        cp 3                    ; a peca 3 e mais larga: a partir do desvio 4 pega a quarta coluna
+        ld a,c
+        ld c,3
+        jr nz,.t0
+        add a,2
+.t0:    cp 6
+        jr c,.t
+        inc c
+.t:     ld a,32
+        sub b
+        cp c
+        jr c,.u
+        ld a,c
+.u:     ld (qc),a
+        ret
+; A = linha -> DE = endereco de escrita na coluna bcol
+q_end:  ld c,a
+        ld a,(bcol)
+        ld b,a
+        call vaddr
+        set 6,h
+        ex de,hl
+        ret
+q_pinta:
         call q_geo
-        xor a
-        ld (bmode),a
-        jp blit
+        ; tira o rastro de cima
+        ld a,(q_d)
+        or a
+        jr z,.nr
+        ld b,a
+        push bc
+        call g_q_y
+        pop bc
+        sub b
+        push bc
+        call q_end
+        pop bc
+        ld hl,q_zero
+        call q_runf
+.nr:    call a_q_t
+        ld a,(hl)
+        cp 2                    ; LED caindo tambem pisca
+        jr nz,.n
+        ld a,(quadro)
+        and $20
+        ld a,2
+        jr z,.n
+        ld a,4
+.n:     ld (tmp),a
+        ; desenho: buffer da peca + desvio x altura x 4 colunas
+        call q_buf
+        push de
+        call g_q_x
+        and 7
+        ld b,a
+        ld a,(bh)
+        add a,a
+        add a,a
+        ld e,a
+        ld d,0
+        pop hl
+        jr z,.d0
+        ld a,b
+        or a
+        jr z,.d0
+.d:     add hl,de
+        djnz .d
+.d0:    push hl
+        call g_q_y
+        call q_end
+        pop hl
+        ld a,(bh)
+        ld b,a
+        call q_run
+        ; cores
+        ld a,(tmp)
+        ld b,a
+        ld a,(idx)
+        and 2
+        rrca
+        call q_cores
+        ld c,0                  ; primeira linha a regravar
+        ld a,(q_novo)
+        or a
+        jr nz,.tudo
+        ld a,(tmp)
+        cp 2
+        jr z,.tudo
+        cp 4
+        jr z,.tudo
+        push hl
+        ld hl,qfim
+        call tab
+        ld hl,q_d
+        sub (hl)
+        pop hl
+        jr c,.tudo
+        ld c,a
+.tudo:  ld b,0
+        add hl,bc
+        push hl
+        push bc
+        call g_q_y
+        pop bc
+        push bc
+        add a,c
+        call q_end
+        set 5,d
+        pop bc
+        ld a,(bh)
+        sub c
+        ld b,a
+        pop hl
+        jp q_runf
+q_apaga:
+        call q_geo
+        ld a,(q_d)              ; bateu antes de ser redesenhada: inclui o rastro
+        ld b,a
+        push bc
+        call g_q_y
+        pop bc
+        sub b
+        push bc
+        call q_end
+        pop bc
+        ld a,(bh)
+        add a,b
+        ld b,a
+        ld hl,q_zero
+        jp q_runf
 
 ; bateria esgotada no desafio
 morreu: ld a,40
