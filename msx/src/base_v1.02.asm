@@ -562,8 +562,16 @@ tecla:  call vbl
 
 ; ---- som (PSG) ----
 ; A = registrador, E = valor  (chamar com interrupcao desligada)
+; com o som desligado os volumes (8 a 10) saem sempre zero: ligar e zerar a cada
+; quadro fazia o alto-falante estalar
 psg:    out ($A0),a
-        ld a,e
+        cp 8
+        jr c,.vai
+        ld a,(mudo)
+        or a
+        jr z,.vai
+        ld e,0
+.vai:   ld a,e
         out ($A1),a
         ret
 ; periodo do "alto-falante" do Apple (A) -> HL = periodo do AY (x2,625)
